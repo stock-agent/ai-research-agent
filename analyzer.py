@@ -51,16 +51,15 @@ Adoption Potential Score (1–10): 7
         Keep it concise and punchy for WhatsApp.
         """
         
-        # Retry up to 3 times with backoff for rate limits
-        for attempt in range(3):
+        # Retry once with short backoff for rate limits
+        for attempt in range(2):
             try:
                 response = self.model.generate_content(prompt)
                 return response.text
             except Exception as e:
-                if "429" in str(e) and attempt < 2:
-                    wait = 30 * (attempt + 1)
-                    logger.warning(f"Rate limited. Retrying in {wait}s... (attempt {attempt+1}/3)")
-                    time.sleep(wait)
+                if "429" in str(e) and attempt < 1:
+                    logger.warning(f"Rate limited. Retrying in 10s...")
+                    time.sleep(10)
                 else:
                     logger.error(f"Error calling Gemini: {e}")
                     return f"""
